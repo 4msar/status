@@ -1,0 +1,232 @@
+[
+  {
+    "name": "Main site",
+    "url": "https://msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Adrules",
+    "url": "https://adrules.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Bash Shell",
+    "url": "https://bash-shell.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Bills",
+    "url": "https://bills.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Blog Storage",
+    "url": "https://blog-storage.msar.me",
+    "group": "msar.me",
+    "expectStatus": 404
+  },
+  {
+    "name": "Blog",
+    "url": "https://blog.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Bookshelf",
+    "url": "https://bookshelf.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "CDN",
+    "url": "https://cdn.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "CV",
+    "url": "https://cv.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Down",
+    "url": "https://down.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Drop",
+    "url": "https://drop.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Email API",
+    "url": "https://email-api.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Focus",
+    "url": "https://focus.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Image",
+    "url": "https://image.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "IP",
+    "url": "https://ip.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Laravel Deployer",
+    "url": "https://laravel-deployer.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Letters",
+    "url": "https://letters.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Maildrop",
+    "url": "https://maildrop.msar.me",
+    "group": "msar.me",
+    "expectStatus": 403
+  },
+  {
+    "name": "MD",
+    "url": "https://md.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Meta",
+    "url": "https://meta.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Morse",
+    "url": "https://morse.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Note",
+    "url": "https://note.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Notes Ext",
+    "url": "https://notes-ext.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "OG",
+    "url": "https://og.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Paste",
+    "url": "https://paste.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Pay",
+    "url": "https://pay.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Pockets API",
+    "url": "https://pockets-api.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Pockets Ext",
+    "url": "https://pockets-ext.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Pockets",
+    "url": "https://pockets.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Present",
+    "url": "https://present.msar.me",
+    "group": "msar.me",
+    "expectStatus": 403
+  },
+  {
+    "name": "Probhat",
+    "url": "https://probhat.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Quran",
+    "url": "https://quran.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Scripts",
+    "url": "https://scripts.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Status",
+    "url": "https://status.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Support",
+    "url": "https://support.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Text",
+    "url": "https://text.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Time",
+    "url": "https://time.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Tools",
+    "url": "https://tools.msar.me",
+    "group": "msar.me"
+  },
+  {
+    "name": "Main site",
+    "url": "https://msar.dev",
+    "group": "msar.dev"
+  },
+  {
+    "name": "Artifacts",
+    "url": "https://artifacts.msar.dev",
+    "group": "msar.dev",
+    "expectStatus": 403
+  },
+  {
+    "name": "Aurelle",
+    "url": "https://aurelle.msar.dev",
+    "group": "msar.dev"
+  },
+  {
+    "name": "Lumora",
+    "url": "https://lumora.msar.dev",
+    "group": "msar.dev"
+  },
+  {
+    "name": "SMS",
+    "url": "https://sms.msar.dev",
+    "group": "msar.dev"
+  },
+  {
+    "name": "Tab",
+    "url": "https://tab.msar.dev",
+    "group": "msar.dev"
+  },
+  {
+    "name": "Webhook",
+    "url": "https://webhook.msar.dev",
+    "group": "msar.dev",
+    "expectStatus": 403
+  }
+]

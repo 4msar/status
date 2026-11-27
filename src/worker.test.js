@@ -32,10 +32,10 @@ function makeRequest(method, path, { body, token } = {}) {
 // Dynamically import worker so we can test its default export
 const worker = await import("../src/worker.js");
 
-describe("GET /", () => {
+describe("GET /life", () => {
     it("returns HTML with default status when KV is empty", async () => {
         const res = await worker.default.fetch(
-            makeRequest("GET", "/"),
+            makeRequest("GET", "/life"),
             makeEnv(),
         );
         expect(res.status).toBe(200);
@@ -57,7 +57,7 @@ describe("GET /", () => {
                 updatedAt: "2024-01-01T00:00:00.000Z",
             }),
         );
-        const res = await worker.default.fetch(makeRequest("GET", "/"), env);
+        const res = await worker.default.fetch(makeRequest("GET", "/life"), env);
         const text = await res.text();
         expect(text).toContain("Sleeping");
         expect(text).toContain("😴");
@@ -210,5 +210,62 @@ describe("CORS & edge cases", () => {
             makeEnv(),
         );
         expect(res.status).toBe(405);
+    });
+});
+
+describe("Service health", () => {
+    const services = JSON.stringify([
+        { name: "Up App", url: "https://up.example.com" },
+        { name: "Down App", url: "https://down.example.com" },
+    ]);
+
+    beforeEach(() => {
+        vi.stubGlobal(
+            "fetch",
+            vi.fn(async (url) => {
+                if (String(url).includes("down")) throw new TypeError("fail");
+                return new Response("ok", { status: 200 });
+            }),
+        );
+    });
+
+    it("GET / renders the health page with each service", async () => {
+        const res = await worker.default.fetch(
+            makeRequest("GET", "/"),
+            makeEnv({ SERVICES: services }),
+        );
+        expect(res.status).toBe(200);
+        const text = await res.text();
+        expect(text).toContain("Up App");
+        expect(text).toContain("Down App");
+        expect(text).toContain("Partial outage");
+    });
+
+    it("GET /api/health returns JSON report", async () => {
+        const res = await worker.default.fetch(
+            makeRequest("GET", "/api/health"),
+            makeEnv({ SERVICES: services }),
+        );
+        const json = await res.json();
+        expect(json.overall).toBe("partial_outage");
+        expect(json.services.map((s) => s.state)).toEqual(["up", "down"]);
+    });
+
+    it("shows empty state when no services configured", async () => {
+        const res = await worker.default.fetch(
+            makeRequest("GET", "/"),
+            makeEnv({ SERVICES: "[]" }),
+        );
+        expect(await res.text()).toContain("No services configured");
+    });
+
+    it("falls back to src/sites.json when SERVICES is unset", async () => {
+        const res = await worker.default.fetch(
+            makeRequest("GET", "/api/health"),
+            makeEnv(),
+        );
+        const json = await res.json();
+        expect(json.services.length).toBeGreaterThan(0);
+        expect(json.services[0].url).toBe("https://msar.me");
     });
 });

@@ -5,3 +5,7 @@ dist/
 package-lock.json
 yarn.lock
 .DS_Store
+
+.pnp.cjs
+.pnp.loader.mjs
+.yarn

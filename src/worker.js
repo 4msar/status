@@ -2,7 +2,9 @@
  * Status Page – Cloudflare Worker
  *
  * Routes:
- *   GET  /            → HTML status page
+ *   GET  /            → HTML service health page
+ *   GET  /life        → HTML personal status page
+ *   GET  /api/health  → service health as JSON
  *   GET  /api/status  → current status as JSON
  *   POST /api/status  → update status  (requires Authorization: Bearer <AUTH_TOKEN>)
  */
@@ -15,6 +17,7 @@ import {
     jsonResponse,
     updateStatus,
 } from "./utils";
+import { buildHealthHtml, checkAllServices } from "./health";
 
 // Initialize router
 const router = new Router();
@@ -38,8 +41,20 @@ const authMiddleware = ({ env, req }) => {
 // Register global middleware
 // router.use(authMiddleware);
 
-// Public route for HTML status page
-router.get("/", async ({ env }) => {
+// Public route for service health page
+router.get("/", async ({ env, ctx }) => {
+    const report = await checkAllServices(env, ctx);
+    return htmlResponse(buildHealthHtml(report, env.HEALTH_PAGE_TITLE));
+});
+
+// Public route for service health as JSON
+router.get("/api/health", async ({ env, ctx }) => {
+    const report = await checkAllServices(env, ctx);
+    return jsonResponse(report);
+});
+
+// Public route for HTML personal status page
+router.get("/life", async ({ env }) => {
     const status = await getStatus(env);
     const html = buildHtml(status, env.PAGE_TITLE);
     return htmlResponse(html);

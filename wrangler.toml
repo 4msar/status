@@ -17,3 +17,7 @@ preview_id = "3649b85964d649ea9dceda130f30b836"
 
 # Uncomment to set a custom page title:
 # PAGE_TITLE = "My Status"
+# HEALTH_PAGE_TITLE = "Service Status"
+
+# Sites shown on the homepage health check (/) live in src/sites.json.
+# Set a SERVICES var (same JSON format) here to override that list.

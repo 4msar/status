@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>{{TITLE}}</title>
+        <meta name="description" content="{{OVERALL_TEXT}}" />
+        <link rel="icon" href="/favicon.ico" />
+        <style>
+            *,
+            *::before,
+            *::after {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            :root {
+                --text: #ffffff;
+                --muted: #849cbd;
+                --card: rgba(255, 255, 255, 0.04);
+                --border: rgba(255, 255, 255, 0.1);
+                --up: #6ee7b7;
+                --degraded: #fbbf24;
+                --down: #f87171;
+            }
+
+            body.light {
+                --text: #0d0d0d;
+                --muted: #62748e;
+                --card: rgba(255, 255, 255, 0.8);
+                --border: rgba(0, 0, 0, 0.1);
+                --up: #059669;
+                --degraded: #d97706;
+                --down: #dc2626;
+            }
+
+            body {
+                color: var(--text);
+                font-family:
+                    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                    sans-serif;
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                padding: 2rem 1rem;
+                background: #0f172a;
+                background-image: radial-gradient(
+                    circle at 1px 1px,
+                    rgba(255, 255, 255, 0.15) 1px,
+                    transparent 0
+                );
+                background-size: 20px 20px;
+                transition:
+                    background 0.2s,
+                    color 0.2s;
+            }
+
+            body.light {
+                background: #ffffff;
+                background-image: radial-gradient(
+                    circle at 1px 1px,
+                    rgba(0, 0, 0, 0.15) 1px,
+                    transparent 0
+                );
+                background-size: 20px 20px;
+            }
+
+            main {
+                flex: 1 1 auto;
+                width: 100%;
+                max-width: 640px;
+                animation: fadeIn 0.4s ease;
+            }
+
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(12px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .page-title {
+                font-size: 0.85rem;
+                letter-spacing: 0.12em;
+                text-transform: uppercase;
+                color: var(--muted);
+                text-align: center;
+                margin-bottom: 2rem;
+            }
+
+            .overall {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                padding: 1.25rem 1.5rem;
+                border-radius: 14px;
+                border: 1px solid var(--border);
+                background: var(--card);
+                margin-bottom: 1rem;
+                --c: var(--up);
+            }
+            .overall.degraded,
+            .overall.partial_outage {
+                --c: var(--degraded);
+            }
+            .overall.major_outage {
+                --c: var(--down);
+            }
+            .overall.unknown {
+                --c: var(--muted);
+            }
+            .overall h1 {
+                font-size: 1.35rem;
+                font-weight: 700;
+            }
+            .overall .big-dot {
+                width: 14px;
+                height: 14px;
+                border-radius: 50%;
+                background: var(--c);
+                box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 25%, transparent);
+                animation: pulse 2s infinite;
+                flex: none;
+            }
+
+            @keyframes pulse {
+                0%,
+                100% {
+                    opacity: 1;
+                }
+                50% {
+                    opacity: 0.4;
+                }
+            }
+
+            .services {
+                list-style: none;
+                border-radius: 14px;
+                border: 1px solid var(--border);
+                background: var(--card);
+                overflow: hidden;
+            }
+
+            .services + .group-title {
+                margin-top: 1.5rem;
+            }
+            .group-title {
+                display: flex;
+                justify-content: space-between;
+                font-size: 0.75rem;
+                font-weight: 600;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: var(--muted);
+                margin: 0 0.25rem 0.5rem;
+            }
+
+            .svc {
+                display: flex;
+                align-items: center;
+                gap: 0.85rem;
+                padding: 1rem 1.5rem;
+                --c: var(--up);
+            }
+            .svc + .svc {
+                border-top: 1px solid var(--border);
+            }
+            .svc-degraded {
+                --c: var(--degraded);
+            }
+            .svc-down {
+                --c: var(--down);
+            }
+
+            .svc-dot {
+                width: 10px;
+                height: 10px;
+                border-radius: 50%;
+                background: var(--c);
+                flex: none;
+            }
+
+            .svc-main {
+                flex: 1 1 auto;
+                min-width: 0;
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+            }
+            .svc-name {
+                color: var(--text);
+                font-weight: 600;
+                text-decoration: none;
+            }
+            .svc-name:hover {
+                text-decoration: underline;
+            }
+            .svc-host,
+            .svc-desc {
+                font-size: 0.8rem;
+                color: var(--muted);
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .svc-meta {
+                text-align: right;
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+                flex: none;
+            }
+            .svc-state {
+                font-size: 0.85rem;
+                font-weight: 600;
+                color: var(--c);
+            }
+            .svc-detail {
+                font-size: 0.75rem;
+                color: var(--muted);
+                font-variant-numeric: tabular-nums;
+            }
+
+            .svc-empty {
+                padding: 1.25rem 1.5rem;
+                color: var(--muted);
+                font-size: 0.9rem;
+            }
+
+            .checked {
+                margin-top: 1rem;
+                text-align: center;
+                font-size: 0.78rem;
+                color: var(--muted);
+                opacity: 0.8;
+            }
+
+            footer {
+                margin-top: 2.5rem;
+                font-size: 0.75rem;
+                color: var(--muted);
+                display: flex;
+                align-items: baseline;
+                gap: 4px;
+            }
+            footer a {
+                color: var(--muted);
+                text-decoration: none;
+            }
+            footer a:hover {
+                text-decoration: underline;
+            }
+
+            #theme-toggle {
+                background: none;
+                border: none;
+                cursor: pointer;
+                font-size: 0.75rem;
+                color: var(--muted);
+                padding: 0;
+                line-height: 1;
+            }
+
+            @media (max-width: 480px) {
+                .svc,
+                .overall {
+                    padding: 0.9rem 1rem;
+                }
+                .overall h1 {
+                    font-size: 1.1rem;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <p class="page-title">{{TITLE}}</p>
+        </header>
+        <main>
+            <section class="overall {{OVERALL_STATE}}">
+                <span class="big-dot" aria-hidden="true"></span>
+                <h1>{{OVERALL_TEXT}}</h1>
+            </section>
+            {{SERVICES_HTML}}
+            <p class="checked">
+                Last checked:
+                <time id="checked-time" datetime="{{CHECKED_AT}}">{{CHECKED_AT}}</time>
+                · refreshes every minute
+            </p>
+        </main>
+        <footer>
+            <a href="/life">What am I doing?</a>
+            <span>|</span>
+            <a
+                href="https://github.com/4msar/status"
+                target="_blank"
+                rel="noopener noreferrer"
+                >msar.me</a
+            >
+            <span>|</span>
+            <button
+                id="theme-toggle"
+                aria-label="Toggle theme"
+                title="Toggle dark/light theme"
+            >
+                🌙
+            </button>
+        </footer>
+
+        <script>
+            const el = document.getElementById("checked-time");
+            if (el) {
+                const d = new Date(el.getAttribute("datetime"));
+                el.textContent = d.toLocaleString(undefined, {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                });
+            }
+
+            // Reload every minute for fresh results
+            setTimeout(() => location.reload(), 60000);
+
+            const btn = document.getElementById("theme-toggle");
+            let stored = null;
+            try {
+                stored = localStorage.getItem("theme");
+            } catch {}
+            let isDark = stored
+                ? stored === "dark"
+                : window.matchMedia("(prefers-color-scheme: dark)").matches;
+            function applyTheme() {
+                document.body.classList.toggle("light", !isDark);
+                btn.textContent = isDark ? "🌙" : "☀️";
+                try {
+                    localStorage.setItem("theme", isDark ? "dark" : "light");
+                } catch {}
+            }
+            applyTheme();
+            btn.addEventListener("click", () => {
+                isDark = !isDark;
+                applyTheme();
+            });
+        </script>
+    </body>
+</html>
