@@ -94,7 +94,80 @@ export function htmlResponse(html) {
     });
 }
 
-export function buildHtml(status, pageTitle) {
+export const DEFAULT_SITE_URL = "https://status.msar.me";
+const AUTHOR = "Saiful Alam Rakib";
+/** Public origin for canonical/OG URLs: SITE_URL var, else the request's origin. */
+export function siteOrigin(env, request) {
+    if (env?.SITE_URL) return String(env.SITE_URL).replace(/\/+$/, "");
+    try {
+        return new URL(request.url).origin;
+    } catch {
+        return DEFAULT_SITE_URL;
+    }
+}
+
+/**
+ * Head tags shared by every page: title, description, canonical, robots,
+ * Open Graph, Twitter card, theme colour and JSON-LD.
+ */
+export function buildSeoTags({
+    title,
+    description,
+    origin,
+    path = "/",
+    siteName = "msar.me status",
+    image,
+    imageAlt,
+    keywords = [],
+}) {
+    const url = origin + path;
+    // Static 1200×630 PNG served from public/ (regenerate with `npm run og`)
+    const img = /^https?:/.test(image) ? image : origin + image;
+    const jsonLd = JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name: title,
+        description,
+        url,
+        isPartOf: { "@type": "WebSite", name: siteName, url: origin + "/" },
+        author: { "@type": "Person", name: AUTHOR, url: "https://msar.me" },
+    }).replace(/</g, "\\u003c");
+    const e = escapeHtml;
+    const tags = [
+        `<title>${e(title)}</title>`,
+        `<meta name="description" content="${e(description)}" />`,
+        keywords.length
+            ? `<meta name="keywords" content="${e(keywords.join(", "))}" />`
+            : "",
+        `<meta name="author" content="${AUTHOR}" />`,
+        `<meta name="robots" content="index, follow, max-image-preview:large" />`,
+        `<link rel="canonical" href="${e(url)}" />`,
+        `<meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />`,
+        `<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />`,
+        `<meta name="color-scheme" content="dark light" />`,
+        `<link rel="icon" href="/favicon.ico" type="image/svg+xml" />`,
+        `<meta property="og:type" content="website" />`,
+        `<meta property="og:site_name" content="${e(siteName)}" />`,
+        `<meta property="og:locale" content="en_US" />`,
+        `<meta property="og:title" content="${e(title)}" />`,
+        `<meta property="og:description" content="${e(description)}" />`,
+        `<meta property="og:url" content="${e(url)}" />`,
+        `<meta property="og:image" content="${e(img)}" />`,
+        `<meta property="og:image:type" content="image/png" />`,
+        `<meta property="og:image:width" content="1200" />`,
+        `<meta property="og:image:height" content="630" />`,
+        `<meta property="og:image:alt" content="${e(imageAlt ?? title)}" />`,
+        `<meta name="twitter:card" content="summary_large_image" />`,
+        `<meta name="twitter:title" content="${e(title)}" />`,
+        `<meta name="twitter:description" content="${e(description)}" />`,
+        `<meta name="twitter:image" content="${e(img)}" />`,
+        `<meta name="twitter:image:alt" content="${e(imageAlt ?? title)}" />`,
+        `<script type="application/ld+json">${jsonLd}</script>`,
+    ];
+    return tags.filter(Boolean).join("\n        ");
+}
+
+export function buildHtml(status, pageTitle, origin = DEFAULT_SITE_URL) {
     const title = pageTitle ?? "What am I doing?";
     const updatedAtHtml = status.updatedAt
         ? `<p class="updated">Last updated: <time id="updated-time" datetime="${status.updatedAt}">${status.updatedAt}</time></p>`
@@ -103,7 +176,21 @@ export function buildHtml(status, pageTitle) {
         ? `<p class="status-message">${escapeHtml(status.message)}</p>`
         : "";
 
+    const description = status.message && status.message !== status.label
+        ? `${status.icon} ${status.label} – ${status.message}`
+        : `${status.icon} ${status.label} – what I'm up to right now.`;
+    const seo = buildSeoTags({
+        title: `${status.label} · ${title}`,
+        description,
+        origin,
+        path: "/life",
+        image: "/og-life.png",
+        imageAlt: `Current status: ${status.label}`,
+        keywords: ["status", "now", "what am I doing", "msar"],
+    });
+
     return htmlTemplate
+        .replaceAll("{{SEO_TAGS}}", seo)
         .replaceAll(/\{\{TITLE\}\}/g, escapeHtml(title))
         .replaceAll("{{STATUS_ARIA_LABEL}}", escapeHtml(status.label))
         .replaceAll("{{STATUS_ICON}}", escapeHtml(status.icon))

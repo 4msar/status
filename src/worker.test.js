@@ -269,3 +269,36 @@ describe("Service health", () => {
         expect(json.services[0].url).toBe("https://msar.me");
     });
 });
+
+describe("SEO", () => {
+    beforeEach(() => {
+        vi.stubGlobal("fetch", vi.fn(async () => new Response("ok")));
+    });
+
+    it("homepage has canonical, OG and Twitter tags", async () => {
+        const res = await worker.default.fetch(
+            makeRequest("GET", "/"),
+            makeEnv({ SERVICES: "[]", SITE_URL: "https://status.msar.me" }),
+        );
+        const html = await res.text();
+        expect(html).toContain('<link rel="canonical" href="https://status.msar.me/" />');
+        expect(html).toContain('property="og:image" content="https://status.msar.me/og-home.png"');
+        expect(html).toContain('name="twitter:card" content="summary_large_image"');
+        expect(html).toContain("application/ld+json");
+    });
+
+    it("/life OG tags reflect the current status", async () => {
+        const res = await worker.default.fetch(makeRequest("GET", "/life"), makeEnv());
+        const html = await res.text();
+        expect(html).toContain('href="https://status.example.com/life"');
+        expect(html).toMatch(/og:title" content="Available/);
+        expect(html).toContain('content="https://status.example.com/og-life.png"');
+    });
+
+    it("serves robots.txt and sitemap.xml", async () => {
+        const robots = await worker.default.fetch(makeRequest("GET", "/robots.txt"), makeEnv());
+        expect(await robots.text()).toContain("Sitemap: https://status.example.com/sitemap.xml");
+        const sitemap = await worker.default.fetch(makeRequest("GET", "/sitemap.xml"), makeEnv());
+        expect(await sitemap.text()).toContain("<loc>https://status.example.com/life</loc>");
+    });
+});

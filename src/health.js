@@ -1,5 +1,5 @@
 import healthTemplate from "./health.html";
-import { escapeHtml } from "./utils";
+import { buildSeoTags, DEFAULT_SITE_URL, escapeHtml } from "./utils";
 import defaultSites from "./sites.json";
 
 const DEFAULT_TIMEOUT_MS = 8000;
@@ -140,8 +140,22 @@ function renderService(s) {
                 </li>`;
 }
 
-export function buildHealthHtml(report, pageTitle) {
+export function buildHealthHtml(report, pageTitle, origin = DEFAULT_SITE_URL) {
     const title = pageTitle ?? "Service Status";
+    const total = report.services.length;
+    const upCount = report.services.filter((s) => s.state !== "down").length;
+    const domains = [...new Set(report.services.map((s) => s.group).filter(Boolean))];
+    const seo = buildSeoTags({
+        title: `${title} · ${OVERALL_TEXT[report.overall]}`,
+        description: total
+            ? `Live uptime and response times for ${total} apps${domains.length ? ` across ${domains.join(" and ")}` : ""}. ${upCount}/${total} online right now.`
+            : "Live uptime and response times for my applications.",
+        origin,
+        path: "/",
+        image: "/og-home.png",
+        imageAlt: `${OVERALL_TEXT[report.overall]} – ${upCount}/${total} services up`,
+        keywords: ["status page", "uptime", "service health", ...domains],
+    });
     const groups = new Map();
     for (const s of report.services) {
         const g = s.group || "";
@@ -160,6 +174,7 @@ export function buildHealthHtml(report, pageTitle) {
               .join("\n")
         : `<ul class="services"><li class="svc-empty">Add sites to <code>src/sites.json</code>.</li></ul>`;
     return healthTemplate
+        .replaceAll("{{SEO_TAGS}}", seo)
         .replaceAll("{{TITLE}}", escapeHtml(title))
         .replaceAll("{{OVERALL_STATE}}", report.overall)
         .replaceAll("{{OVERALL_TEXT}}", OVERALL_TEXT[report.overall])

@@ -5,6 +5,7 @@
  *   GET  /            → HTML service health page
  *   GET  /life        → HTML personal status page
  *   GET  /api/health  → service health as JSON
+ *   GET  /robots.txt, /sitemap.xml → crawler hints
  *   GET  /api/status  → current status as JSON
  *   POST /api/status  → update status  (requires Authorization: Bearer <AUTH_TOKEN>)
  */
@@ -15,6 +16,7 @@ import {
     getStatus,
     htmlResponse,
     jsonResponse,
+    siteOrigin,
     updateStatus,
 } from "./utils";
 import { buildHealthHtml, checkAllServices } from "./health";
@@ -42,9 +44,11 @@ const authMiddleware = ({ env, req }) => {
 // router.use(authMiddleware);
 
 // Public route for service health page
-router.get("/", async ({ env, ctx }) => {
+router.get("/", async ({ env, ctx, req }) => {
     const report = await checkAllServices(env, ctx);
-    return htmlResponse(buildHealthHtml(report, env.HEALTH_PAGE_TITLE));
+    return htmlResponse(
+        buildHealthHtml(report, env.HEALTH_PAGE_TITLE, siteOrigin(env, req)),
+    );
 });
 
 // Public route for service health as JSON
@@ -54,10 +58,35 @@ router.get("/api/health", async ({ env, ctx }) => {
 });
 
 // Public route for HTML personal status page
-router.get("/life", async ({ env }) => {
+router.get("/life", async ({ env, req }) => {
     const status = await getStatus(env);
-    const html = buildHtml(status, env.PAGE_TITLE);
+    const html = buildHtml(status, env.PAGE_TITLE, siteOrigin(env, req));
     return htmlResponse(html);
+});
+
+// Crawler hints
+router.get("/robots.txt", ({ env, req }) => {
+    const origin = siteOrigin(env, req);
+    return new Response(
+        `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`,
+        { headers: { "Content-Type": "text/plain;charset=UTF-8" } },
+    );
+});
+
+router.get("/sitemap.xml", ({ env, req }) => {
+    const origin = siteOrigin(env, req);
+    const urls = [
+        { loc: "/", freq: "always", pri: "1.0" },
+        { loc: "/life", freq: "hourly", pri: "0.8" },
+    ];
+    const body = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((u) => `  <url><loc>${origin}${u.loc}</loc><changefreq>${u.freq}</changefreq><priority>${u.pri}</priority></url>`).join("\n")}
+</urlset>
+`;
+    return new Response(body, {
+        headers: { "Content-Type": "application/xml;charset=UTF-8" },
+    });
 });
 
 // Get favicon.ico from emoji or custom icon URL
